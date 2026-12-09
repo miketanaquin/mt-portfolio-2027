@@ -24,7 +24,7 @@ export default function Home() {
     <section id="home" className="hero shell" aria-labelledby="hero-title">
       <div className="hero-grid" aria-hidden="true" />
       <div className="hero-main">
-        <div className="hero-content">
+        <div className="hero-content w">
           <p className="eyebrow"><span /> Front-end engineer / creative developer</p>
           <h1 id="hero-title">Beyond the<br /><em>interface<span>.</span></em></h1>
           <p className="hero-description">I’m Mike Tañaquin, a front-end engineer building responsive web interfaces with a focus on design, interaction, and the code that holds it all together.</p>
