@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { ExternalLink } from '@/components/external-link';
 import { ArrowDown, ArrowRight, ArrowUpRight, Clock3, Download, MapPin, Radio } from 'lucide-react';
 import { profile, experience } from '@/content/profile';
-import { featuredProjects, projects } from '@/content/projects';
+import { featuredProjects, generalProjects } from '@/content/projects';
 import { experiments } from '@/content/experiments';
 import { ProjectCard } from '@/components/project-card';
 import { HeroOrbit } from '@/components/hero-orbit';
@@ -45,7 +45,7 @@ export default function Home() {
 
     <div className="shell stats" aria-label="Portfolio in numbers">
       <div><strong>2023</strong><span>Engineering career began</span></div>
-      <div><strong>{String(projects.length).padStart(2, '0')}</strong><span>Documented projects</span></div>
+      <div><strong>{String(generalProjects.length).padStart(2, '0')}</strong><span>Documented projects</span></div>
       <div><strong>{String(experiments.length).padStart(2, '0')}</strong><span>Interactive experiments</span></div>
     </div>
 
@@ -75,7 +75,7 @@ export default function Home() {
         {experience.map((job) => <li key={job.company}>
           <p className="mono">{job.dates}</p><h3>{job.role}</h3><p className="company">{job.company}</p><p>{job.summary}</p>
           <details><summary>Responsibilities</summary><ul>{job.details.map((detail) => <li key={detail}>{detail}</li>)}</ul>
-            {job.projects.map((slug) => <Link key={slug} href={`/work/${slug}`}>{projects.find((project) => project.slug === slug)?.title} <ArrowUpRight size={15} aria-hidden="true" /></Link>)}
+            {job.projects.map((slug) => <Link key={slug} href={`/work/${slug}`}>{generalProjects.find((project) => project.slug === slug)?.title} <ArrowUpRight size={15} aria-hidden="true" /></Link>)}
           </details>
           <ul className="tags">{job.stack.map((tech) => <li key={tech}>{tech}</li>)}</ul>
         </li>)}

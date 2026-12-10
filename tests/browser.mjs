@@ -18,6 +18,8 @@ page.on('console', (message) => {
 const button = (name) => page.getByRole('button', { name, exact: true });
 const projectLinks = () => page.getByRole('link', { name: /case study$/i }).evaluateAll((links) => links.map((link) => link.href));
 const firstProjects = ['milocinema', 'pokenexora', 'aurakicks'].map((slug) => `${base}/work/${slug}`);
+const pixevoraCase = `${base}/work/pixevora`;
+const pixevoraLinks = [['Source code', 'https://github.com/miketanaquin/pixevora'], ['Live demo', 'https://pixevora.netlify.app/']];
 const pokenexoraCard = page.locator('.project-card').filter({
   has: page.getByRole('link', { name: 'PokéNexora case study', exact: true }),
 });
@@ -59,7 +61,7 @@ try {
   await page.keyboard.press('Control+k');
   const palette = page.getByRole('dialog', { name: 'Command palette' });
   await palette.waitFor();
-  for (const title of ['Multimedia Streaming', 'Sneaker E-commerce']) {
+  for (const title of ['Multimedia Streaming', 'Sneaker E-commerce', 'Pixevora']) {
     assert.equal(await palette.getByRole('link', { name: title, exact: true }).count(), 0);
   }
   await page.getByRole('textbox', { name: 'Find a command or project' }).fill('doesnotexist');
@@ -116,15 +118,14 @@ try {
 
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(base + '/work');
-  const pixevora = page.locator('.project-card').filter({ has: page.getByRole('heading', { name: 'Pixevora', exact: true }) });
-  const pixevoraImage = pixevora.getByRole('img', { name: 'Screenshot of Pixevora' });
+  const pixevora = page.locator('.project-card').filter({ has: page.getByRole('link', { name: 'Pixevora case study', exact: true }) });
+  const pixevoraImage = pixevora.getByRole('img', { name: /Desktop Pixevora homepage/ });
+  await pixevora.getByText(/^02 \/ photography & editorial$/i).waitFor();
+  await pixevora.getByText('Portfolio project · Web application development', { exact: true }).waitFor();
+  await pixevora.getByRole('list', { name: 'Pixevora technologies' }).getByText('Unsplash', { exact: true }).waitFor();
   await pixevoraImage.scrollIntoViewIfNeeded();
-  assert.match(await pixevoraImage.evaluate(async (image) => { await image.decode(); return image.currentSrc; }), /pixevora-desktop\.webp$/);
-  await page.setViewportSize({ width: 390, height: 900 });
-  await page.waitForFunction(() => document.querySelector('img[alt="Screenshot of Pixevora"]')?.currentSrc.endsWith('pixevora-mobile.webp'));
   assert.ok(await pixevoraImage.evaluate(async (image) => { await image.decode(); return image.naturalWidth > 0; }));
-  await page.setViewportSize({ width: 1440, height: 900 });
-  for (const [name, url] of [['Source code', 'https://github.com/miketanaquin/pixevora'], ['Live demo', 'https://pixevora.netlify.app/']]) {
+  for (const [name, url] of pixevoraLinks) {
     const link = pixevora.getByRole('link', { name, exact: true });
     assert.equal(await link.getAttribute('href'), url);
     assert.equal(await link.getAttribute('target'), '_blank');
@@ -139,9 +140,37 @@ try {
     assert.equal(new URL(page.url()).pathname, '/work');
   }
   const projects = await projectLinks();
-  assert.equal(projects.length, 8);
-  assert.deepEqual(projects.slice(0, 3), firstProjects);
+  assert.equal(projects.length, 9);
+  assert.deepEqual(projects.slice(0, 4), [firstProjects[0], pixevoraCase, ...firstProjects.slice(1)]);
   await assertPokenexoraLinks(pokenexoraCard);
+
+  await pixevoraImage.scrollIntoViewIfNeeded();
+  const imageBounds = await pixevoraImage.boundingBox();
+  assert.ok(imageBounds);
+  await page.mouse.click(imageBounds.x + imageBounds.width / 2, imageBounds.y + imageBounds.height / 2);
+  await page.waitForURL(pixevoraCase);
+  await page.getByRole('heading', { level: 1, name: 'Pixevora.' }).waitFor();
+  for (const section of ['Objective', 'Implementation', 'Key features']) {
+    await page.getByRole('heading', { level: 2, name: section, exact: true }).waitFor();
+  }
+  assert.equal(await page.locator('.case-art img').count(), 2);
+  await assertImagesLoaded();
+  for (const [name, url] of pixevoraLinks) {
+    const link = page.getByRole('link', { name, exact: true });
+    assert.equal(await link.getAttribute('href'), url);
+    assert.equal(await link.getAttribute('target'), '_blank');
+    assert.equal(await link.getAttribute('rel'), 'noopener noreferrer');
+  }
+
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.getByRole('link', { name: 'All projects', exact: true }).click();
+  await page.waitForURL(base + '/work');
+  await pixevora.getByRole('link', { name: 'Pixevora case study', exact: true }).press('Enter');
+  await page.waitForURL(pixevoraCase);
+  await page.getByRole('img', { name: 'Mobile view of the Pixevora homepage' }).waitFor();
+  await assertImagesLoaded();
+  await page.setViewportSize({ width: 1440, height: 900 });
+
   for (const url of projects) {
     assert.equal((await page.goto(url)).status(), 200);
     assert.equal(await page.getByRole('heading', { level: 1 }).count(), 1);
@@ -156,6 +185,7 @@ try {
 
   const sitemap = await (await context.request.get(base + '/sitemap.xml')).text();
   assert.ok(sitemap.includes('/work/pokenexora'));
+  assert.ok(sitemap.includes('/work/pixevora'));
   for (const [retired, current, demo, source] of [
     ['multimedia-streaming', 'milocinema', 'https://milocinema.netlify.app/', 'https://github.com/miketanaquin/video-streaming-website'],
     ['sneaker-commerce', 'aurakicks', 'https://aura-kicks.netlify.app/', 'https://github.com/miketanaquin/sneaker-ecommerce-website'],
@@ -225,7 +255,7 @@ try {
     assert.ok((await context.request.get(base + asset)).ok(), asset);
   }
   assert.deepEqual(errors, []);
-  console.log('Verified palette, navigation, clipboard, résumé, 8 case studies, 2 project redirects, 5 labs, API states, reduced motion, WebGL and fallback, metadata, and client errors.');
+  console.log('Verified palette, navigation, clipboard, résumé, 9 case studies, 2 project redirects, 5 labs, API states, reduced motion, WebGL and fallback, metadata, and client errors.');
 } finally {
   await browser.close();
 }

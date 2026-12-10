@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation';
 import { ArrowUp, ArrowUpRight, Command, Menu, Search, X } from 'lucide-react';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { profile } from '@/content/profile';
-import { projects } from '@/content/projects';
+import { generalProjects, projects } from '@/content/projects';
 import { ExternalLink } from '@/components/external-link';
 
 const nav = [
@@ -112,7 +112,8 @@ export function Navigation() {
     })),
     { label: 'Explore all projects', category: 'Navigate', href: '/work' },
     { label: 'Engineering playground', category: 'Navigate', href: '/playground' },
-    ...projects.map((project) => ({ label: project.title, category: 'Projects', href: `/work/${project.slug}` })),
+    ...(pathname === '/work' || pathname.startsWith('/work/') ? projects : generalProjects)
+      .map((project) => ({ label: project.title, category: 'Projects', href: `/work/${project.slug}` })),
     { label: 'Download résumé', category: 'Actions', href: profile.resume, download: true },
     { label: 'Copy email address', category: 'Actions', action: async () => setMessage(await copyEmail()) },
     { label: 'Open GitHub', category: 'Actions', href: profile.github, external: true },

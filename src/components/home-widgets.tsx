@@ -7,7 +7,7 @@ import { ArrowUpRight, Copy, CodeXml } from 'lucide-react';
 import { copyEmail } from './site-chrome';
 import { profile } from '@/content/profile';
 import { technologyGroups } from '@/content/technologies';
-import { projects } from '@/content/projects';
+import { generalProjects } from '@/content/projects';
 import { ExternalLink } from '@/components/external-link';
 
 export function AboutPanel({ children, className }: { children: React.ReactNode; className: string }) {
@@ -52,7 +52,7 @@ export function TechnologyStack() {
       {visible.map(({ label, items }) => <div className="stack-group" key={label}>
         <h3 className="mono">{label}</h3>
         {items.map(([name, description, icon]) => {
-          const related = projects.find((project) => project.stack.includes(name));
+          const related = generalProjects.find((project) => project.stack.includes(name));
           return <details className="technology" key={name}>
             <summary><span><Image src={`/icons/tech/${icon}.svg`} alt="" width={16} height={16} unoptimized />{name}</span></summary>
             <p>{description}</p>

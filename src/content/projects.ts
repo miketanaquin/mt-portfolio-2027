@@ -14,6 +14,7 @@ export type Project = {
   artwork?: { src: string; alt: string; label: string; mobile?: string };
   demo?: string;
   source?: string;
+  workOnly?: boolean;
 };
 
 export const projects: Project[] = [
@@ -28,6 +29,19 @@ export const projects: Project[] = [
     demo: 'https://milocinema.netlify.app/',
     source: 'https://github.com/miketanaquin/video-streaming-website',
     artwork: { src: '/images/projects/milocinema-desktop.webp', alt: 'Desktop MiloCinema homepage with a featured movie and catalog navigation', label: 'Desktop screenshot', mobile: '/images/projects/milocinema-mobile.webp' },
+  },
+  {
+    slug: 'pixevora', title: 'Pixevora', category: 'Photography & editorial', year: '2026',
+    status: 'Portfolio project', color: 'warm', role: 'Web application development',
+    stack: ['Next.js', 'React', 'TypeScript', 'Tailwind CSS', 'Unsplash'],
+    description: 'An independent photography journal with curated collections, original stories, and live photo discovery powered by Unsplash.',
+    objective: 'Give readers a place to explore photography through curated themes and essays, discover new work, and revisit the photos they save.',
+    implementation: 'The editorial archive uses curated content bundled with the site. Next.js route handlers fetch live results from Unsplash with a server-side access key. The discover page stores search and filters in the URL so readers can share a view, and the saved gallery stores photo references in the browser.',
+    features: ['Curated collections and original photography essays', 'Live search with orientation, color, and sorting filters', 'Photo details with photographer credits and links to Unsplash', 'Browser-local saved gallery and theme preferences'],
+    demo: 'https://pixevora.netlify.app/',
+    source: 'https://github.com/miketanaquin/pixevora',
+    artwork: { src: '/images/projects/pixevora-desktop.webp', alt: 'Desktop Pixevora homepage with a mountain landscape and photography navigation', label: 'Desktop screenshot', mobile: '/images/projects/pixevora-mobile.webp' },
+    workOnly: true,
   },
   {
     slug: 'pokenexora', title: 'PokéNexora', category: 'Interactive reference', year: '2026',
@@ -100,4 +114,5 @@ export const projects: Project[] = [
   },
 ];
 
-export const featuredProjects = ['milocinema', 'pokenexora', 'aurakicks'].flatMap((slug) => projects.filter((project) => project.slug === slug));
+export const generalProjects = projects.filter((project) => !project.workOnly);
+export const featuredProjects = ['milocinema', 'pokenexora', 'aurakicks'].flatMap((slug) => generalProjects.filter((project) => project.slug === slug));

@@ -65,19 +65,3 @@ export function ProjectCard({ project, index }: { project: Project; index: numbe
     </article>
   );
 }
-
-export function PixevoraCard() {
-  return <article className="project-card pixevora-card">
-    <figure className="project-art authentic-art blue project-screenshot">
-      <picture>
-        <source media="(max-width: 520px)" srcSet="/images/projects/pixevora-mobile.webp" />
-        <Image src="/images/projects/pixevora-desktop.webp" alt="Screenshot of Pixevora" fill unoptimized />
-      </picture>
-    </figure>
-    <div className="project-info"><div>
-      <h3>Pixevora</h3>
-      <p>An independent photography journal with curated collections, original stories, and live photo discovery powered by Unsplash.</p>
-    </div></div>
-    <ProjectLinks source="https://github.com/miketanaquin/pixevora" demo="https://pixevora.netlify.app/" />
-  </article>;
-}
