@@ -16,6 +16,8 @@ page.on('console', (message) => {
   if (message.type() === 'error' && !message.text().includes('503')) errors.push(message.text());
 });
 const button = (name) => page.getByRole('button', { name, exact: true });
+const projectLinks = () => page.getByRole('link', { name: /case study$/i }).evaluateAll((links) => links.map((link) => link.href));
+const firstProjects = ['milocinema', 'pokenexora', 'aurakicks'].map((slug) => `${base}/work/${slug}`);
 const assertImagesLoaded = () => page.locator('main img').evaluateAll(async (images) => {
   for (const image of images) image.loading = 'eager';
   await Promise.all(images.map((image) => image.decode()));
@@ -38,7 +40,8 @@ try {
 
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(base);
-  await page.getByText('Documented projects', { exact: true }).locator('..').getByText('07', { exact: true }).waitFor();
+  await page.getByText('Documented projects', { exact: true }).locator('..').getByText('08', { exact: true }).waitFor();
+  assert.deepEqual(await projectLinks(), [...firstProjects, `${base}/work/announcement-system`]);
   await page.locator('.orbit-ready').waitFor({ timeout: 10_000 });
   const sceneDrawn = await page.locator('.hero-orbit canvas').evaluate((canvas) => canvas.width > 500 && canvas.height > 400);
   assert.ok(sceneDrawn);
@@ -103,15 +106,22 @@ try {
   await page.evaluate(() => localStorage.removeItem('mike-motion'));
 
   await page.goto(base + '/work');
-  const projects = await page.getByRole('link', { name: /case study$/i }).evaluateAll((links) => links.map((link) => link.href));
-  assert.equal(projects.length, 7);
+  const projects = await projectLinks();
+  assert.equal(projects.length, 8);
+  assert.deepEqual(projects.slice(0, 3), firstProjects);
   for (const url of projects) {
     assert.equal((await page.goto(url)).status(), 200);
     assert.equal(await page.getByRole('heading', { level: 1 }).count(), 1);
     assert.ok(await page.locator('link[rel=canonical]').getAttribute('href'));
   }
 
+  await page.goto(base + '/work/pokenexora');
+  await page.getByRole('heading', { level: 1, name: 'PokéNexora.' }).waitFor();
+  assert.equal(await page.locator('.case-art img').count(), 2);
+  await assertImagesLoaded();
+
   const sitemap = await (await context.request.get(base + '/sitemap.xml')).text();
+  assert.ok(sitemap.includes('/work/pokenexora'));
   for (const [retired, current, demo, source] of [
     ['multimedia-streaming', 'milocinema', 'https://milocinema.netlify.app/', 'https://github.com/miketanaquin/video-streaming-website'],
     ['sneaker-commerce', 'aurakicks', 'https://aura-kicks.netlify.app/', 'https://github.com/miketanaquin/sneaker-ecommerce-website'],
@@ -181,7 +191,7 @@ try {
     assert.ok((await context.request.get(base + asset)).ok(), asset);
   }
   assert.deepEqual(errors, []);
-  console.log('Verified palette, navigation, clipboard, résumé, 7 case studies, 2 project redirects, 5 labs, API states, reduced motion, WebGL and fallback, metadata, and client errors.');
+  console.log('Verified palette, navigation, clipboard, résumé, 8 case studies, 2 project redirects, 5 labs, API states, reduced motion, WebGL and fallback, metadata, and client errors.');
 } finally {
   await browser.close();
 }

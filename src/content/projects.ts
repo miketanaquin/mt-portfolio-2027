@@ -30,6 +30,16 @@ export const projects: Project[] = [
     artwork: { src: '/images/projects/milocinema-desktop.webp', alt: 'Desktop MiloCinema homepage with a featured movie and catalog navigation', label: 'Desktop screenshot', mobile: '/images/projects/milocinema-mobile.webp' },
   },
   {
+    slug: 'pokenexora', title: 'PokéNexora', category: 'Interactive reference', year: '2026',
+    status: 'Portfolio project', color: 'mint', role: 'Interface design and front-end development',
+    stack: ['Next.js', 'React', 'TypeScript', 'Tailwind CSS', 'PokéAPI'],
+    description: 'An unofficial Pokémon field archive for exploring species, comparing stats, and building teams.',
+    objective: 'Make it easy to look up a Pokémon, trace its evolutions, and see how it fits into a team.',
+    implementation: 'A local catalog snapshot supports collection-wide search and filters. A cached Next.js API route fetches detailed data from PokéAPI, and browser storage keeps favorites and teams available on the same device.',
+    features: ['National Pokédex with search and filters', 'Species profiles with evolution trees and learnsets', 'Side-by-side comparison of up to three Pokémon', 'Team builder with defensive type coverage'],
+    artwork: { src: '/images/projects/pokenexora-desktop.webp', alt: 'Desktop PokéNexora homepage and navigation to its Pokémon tools', label: 'Desktop screenshot', mobile: '/images/projects/pokenexora-mobile.webp' },
+  },
+  {
     slug: 'aurakicks', title: 'AuraKicks', category: 'Commerce', year: '2026',
     status: 'Public project', color: 'warm', role: 'Storefront design and web application development',
     stack: ['Next.js', 'React', 'TypeScript', 'SQLite', 'Supabase'],
@@ -88,4 +98,4 @@ export const projects: Project[] = [
   },
 ];
 
-export const featuredProjects = ['milocinema', 'aurakicks', 'announcement-system'].flatMap((slug) => projects.filter((project) => project.slug === slug));
+export const featuredProjects = ['milocinema', 'pokenexora', 'aurakicks', 'announcement-system'].flatMap((slug) => projects.filter((project) => project.slug === slug));
