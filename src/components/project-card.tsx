@@ -1,7 +1,17 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { ArrowUpRight } from 'lucide-react';
+import { ExternalLink } from '@/components/external-link';
 import type { Project } from '@/content/projects';
+import type { PublishedWork } from '@/lib/work-catalog';
+
+function ProjectLinks({ source, demo }: { source?: string; demo?: string }) {
+  if (!source && !demo) return null;
+  return <div className="project-external">
+    {source && <ExternalLink className="text-link" href={source}>Source code <ArrowUpRight size={14} aria-hidden="true" /></ExternalLink>}
+    {demo && <ExternalLink className="text-link" href={demo}>Live demo <ArrowUpRight size={14} aria-hidden="true" /></ExternalLink>}
+  </div>;
+}
 
 export function ProjectArt({ project }: { project: Project }) {
   if (project.artwork) return (
@@ -52,10 +62,23 @@ export function ProjectCard({ project, index }: { project: Project; index: numbe
         </div>
       </div>
       <ul className="tags" aria-label={`${project.title} technologies`}>{project.stack.map((tech) => <li key={tech}>{tech}</li>)}</ul>
-      {(project.source || project.demo) && <div className="project-external">
-        {project.source && <a className="text-link" href={project.source}>Source code <ArrowUpRight size={14} aria-hidden="true" /></a>}
-        {project.demo && <a className="text-link" href={project.demo}>Live demo <ArrowUpRight size={14} aria-hidden="true" /></a>}
-      </div>}
+      <ProjectLinks source={project.source} demo={project.demo} />
     </article>
   );
+}
+
+export function PublishedWorkCard({ project }: { project: PublishedWork }) {
+  return <article className="project-card published-work">
+    <figure className="project-art authentic-art blue project-screenshot">
+      <picture>
+        <source media="(max-width: 520px)" srcSet={project.screenshots.mobile} />
+        <Image src={project.screenshots.desktop} alt={`Screenshot of ${project.title}`} fill unoptimized />
+      </picture>
+    </figure>
+    <div className="project-info"><div>
+      <h3>{project.title}</h3>
+      {project.description && <p>{project.description}</p>}
+    </div></div>
+    <ProjectLinks source={project.source} demo={project.demo} />
+  </article>;
 }

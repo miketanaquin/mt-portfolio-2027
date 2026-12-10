@@ -7,6 +7,7 @@ import { ArrowUp, ArrowUpRight, Command, Menu, Search, X } from 'lucide-react';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { profile } from '@/content/profile';
 import { projects } from '@/content/projects';
+import { ExternalLink } from '@/components/external-link';
 
 const nav = [
   ['Home', 'home'], ['Work', 'work'], ['About', 'about'], ['Stack', 'stack'],
@@ -105,7 +106,7 @@ export function Navigation() {
     setSelected(0);
     setPaletteOpen(true);
   };
-  const commands: Array<{ label: string; category: string; href?: string; download?: boolean; action?: () => void }> = paletteOpen ? [
+  const commands: Array<{ label: string; category: string; href?: string; download?: boolean; external?: boolean; action?: () => void }> = paletteOpen ? [
     ...nav.filter(([, id]) => id !== 'playground').map(([label, id]) => ({
       label: id === 'work' ? 'View selected work' : label, category: 'Navigate', href: anchor(id),
     })),
@@ -114,8 +115,8 @@ export function Navigation() {
     ...projects.map((project) => ({ label: project.title, category: 'Projects', href: `/work/${project.slug}` })),
     { label: 'Download résumé', category: 'Actions', href: profile.resume, download: true },
     { label: 'Copy email address', category: 'Actions', action: async () => setMessage(await copyEmail()) },
-    { label: 'Open GitHub', category: 'Actions', href: profile.github },
-    { label: 'Open LinkedIn', category: 'Actions', href: profile.linkedin },
+    { label: 'Open GitHub', category: 'Actions', href: profile.github, external: true },
+    { label: 'Open LinkedIn', category: 'Actions', href: profile.linkedin, external: true },
     { label: 'Toggle reduced motion', category: 'Preferences', action: () => {
       const preference = document.documentElement.dataset.motion === 'reduced' ? '' : 'reduced';
       document.documentElement.setAttribute('data-motion', preference);
@@ -177,10 +178,11 @@ export function Navigation() {
               const close = () => dialog.current?.close();
               const id = `command-${index}`;
               const activeClass = index === selected ? 'command-active' : undefined;
+              const CommandLink = command.external ? ExternalLink : 'a';
               return <div key={command.label}>
                 {command.category !== matches[index - 1]?.category && <p className="mono command-category">{command.category}</p>}
                 {command.href ?
-                  <a id={id} className={activeClass} href={command.href} download={command.download || undefined} onClick={close} onFocus={() => setSelected(index)}>{command.label}<ArrowUpRight size={16} aria-hidden="true" /></a> :
+                  <CommandLink id={id} className={activeClass} href={command.href} download={command.download || undefined} onClick={close} onFocus={() => setSelected(index)}>{command.label}<ArrowUpRight size={16} aria-hidden="true" /></CommandLink> :
                   <button id={id} className={activeClass} type="button" onFocus={() => setSelected(index)} onClick={() => { close(); command.action?.(); }}>{command.label}<span aria-hidden="true">↵</span></button>}
               </div>;
             })}
@@ -203,7 +205,7 @@ export function Footer() {
         <p>© {new Date().getFullYear()} Mike Tañaquin</p>
       </div>
       <div className="footer-links">
-        <a href={profile.github}>GitHub</a><a href={profile.linkedin}>LinkedIn</a>
+        <ExternalLink href={profile.github}>GitHub</ExternalLink><ExternalLink href={profile.linkedin}>LinkedIn</ExternalLink>
         <a href="#top" className="back-top">Back to top <ArrowUp size={16} aria-hidden="true" /></a>
       </div>
     </footer>

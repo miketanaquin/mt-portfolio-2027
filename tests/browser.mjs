@@ -48,6 +48,7 @@ try {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(base);
   await page.getByText('Documented projects', { exact: true }).locator('..').getByText('08', { exact: true }).waitFor();
+  assert.equal(await page.getByText('Pixevora', { exact: true }).count(), 0);
   assert.deepEqual(await projectLinks(), firstProjects);
   await assertPokenexoraLinks(pokenexoraCard);
   await page.locator('.orbit-ready').waitFor({ timeout: 10_000 });
@@ -113,7 +114,30 @@ try {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.evaluate(() => localStorage.removeItem('mike-motion'));
 
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(base + '/work');
+  const pixevora = page.locator('.project-card').filter({ has: page.getByRole('heading', { name: 'Pixevora', exact: true }) });
+  const pixevoraImage = pixevora.getByRole('img', { name: 'Screenshot of Pixevora' });
+  await pixevoraImage.scrollIntoViewIfNeeded();
+  assert.match(await pixevoraImage.evaluate(async (image) => { await image.decode(); return image.currentSrc; }), /pixevora-desktop\.webp$/);
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.waitForFunction(() => document.querySelector('img[alt="Screenshot of Pixevora"]')?.currentSrc.endsWith('pixevora-mobile.webp'));
+  assert.ok(await pixevoraImage.evaluate(async (image) => { await image.decode(); return image.naturalWidth > 0; }));
+  await page.setViewportSize({ width: 1440, height: 900 });
+  for (const [name, url] of [['Source code', 'https://github.com/miketanaquin/pixevora'], ['Live demo', 'https://pixevora.netlify.app/']]) {
+    const link = pixevora.getByRole('link', { name, exact: true });
+    assert.equal(await link.getAttribute('href'), url);
+    assert.equal(await link.getAttribute('target'), '_blank');
+    assert.equal(await link.getAttribute('rel'), 'noopener noreferrer');
+    await context.route(url, (route) => route.fulfill({ body: name }));
+    const popup = context.waitForEvent('page');
+    await link.click();
+    const newTab = await popup;
+    await newTab.waitForURL(url);
+    await newTab.close();
+    await context.unroute(url);
+    assert.equal(new URL(page.url()).pathname, '/work');
+  }
   const projects = await projectLinks();
   assert.equal(projects.length, 8);
   assert.deepEqual(projects.slice(0, 3), firstProjects);

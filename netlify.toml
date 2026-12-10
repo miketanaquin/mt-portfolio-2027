@@ -5,5 +5,8 @@
 [build.environment]
   NODE_VERSION = "22"
 
+[functions.sync-work]
+  external_node_modules = ["@sparticuz/chromium", "playwright-core", "sharp"]
+
 [[plugins]]
   package = "@netlify/plugin-nextjs"

@@ -3,6 +3,7 @@ import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import { ProjectArt } from '@/components/project-card';
+import { ExternalLink } from '@/components/external-link';
 import { projects } from '@/content/projects';
 import { projectEngineering } from '@/content/project-engineering';
 import { pageMetadata } from '@/lib/metadata';
@@ -47,8 +48,8 @@ export default async function CaseStudy({ params }: Props) {
         <article><h2>Key features</h2><ul>{project.features.map((feature) => <li key={feature}>{feature}</li>)}</ul></article>
         {projectEngineering[slug]?.map(({ heading, body }) => <article key={heading}><h2>{heading}</h2><p>{body}</p></article>)}
         {(project.demo || project.source) && <article><h2>Project links</h2>
-          {project.demo && <a className="text-link" href={project.demo}>Live demo <ArrowUpRight size={16} /></a>}
-          {project.source && <a className="text-link" href={project.source}>Source code <ArrowUpRight size={16} /></a>}
+          {project.demo && <ExternalLink className="text-link" href={project.demo}>Live demo <ArrowUpRight size={16} aria-hidden="true" /></ExternalLink>}
+          {project.source && <ExternalLink className="text-link" href={project.source}>Source code <ArrowUpRight size={16} aria-hidden="true" /></ExternalLink>}
         </article>}
       </div>
       <aside className="related"><h2>Related work</h2>{related.map((item) => <Link href={`/work/${item.slug}`} className="text-link" key={item.slug}>{item.title} <ArrowUpRight size={17} aria-hidden="true" /></Link>)}</aside>

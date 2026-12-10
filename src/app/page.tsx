@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import { ExternalLink } from '@/components/external-link';
 import { ArrowDown, ArrowRight, ArrowUpRight, Clock3, Download, MapPin, Radio } from 'lucide-react';
 import { profile, experience } from '@/content/profile';
 import { featuredProjects, projects } from '@/content/projects';
@@ -100,7 +101,7 @@ export default function Home() {
       <h2>Let’s build something<br />exceptional<span>.</span></h2>
       <p>Have a project, an opportunity, or an idea worth exploring? I’d love to hear from you.</p>
       <div className="actions"><a href={`mailto:${profile.email}`} className="button primary">Email me <ArrowUpRight size={17} aria-hidden="true" /></a><CopyEmailButton /></div>
-      <div className="contact-links"><a href={`mailto:${profile.email}`}>{profile.email}</a><a href={profile.github}>GitHub</a><a href={profile.linkedin}>LinkedIn</a><a href={`tel:${profile.phone}`}>+63 906 139 5059</a><a href={profile.resume} download>Résumé <Download size={15} aria-hidden="true" /></a></div>
+      <div className="contact-links"><a href={`mailto:${profile.email}`}>{profile.email}</a><ExternalLink href={profile.github}>GitHub</ExternalLink><ExternalLink href={profile.linkedin}>LinkedIn</ExternalLink><a href={`tel:${profile.phone}`}>+63 906 139 5059</a><a href={profile.resume} download>Résumé <Download size={15} aria-hidden="true" /></a></div>
     </section>
   </>;
 }

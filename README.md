@@ -4,7 +4,7 @@ Portfolio of Mike Louie O. Tañaquin, Front-End Engineer. Built with the Next.js
 
 ## Local development
 
-Use Node.js 22.13 or later.
+Use Node.js 22.17 or later in the Node.js 22 release line.
 
 ```sh
 npm ci
@@ -15,7 +15,7 @@ Open http://localhost:3000. The homepage, work archive, and playground are avail
 
 ## Configuration
 
-The site runs without environment variables. Copy `.env.example` to `.env.local` to customize either setting.
+The site runs without environment variables. Copy `.env.example` to `.env.local` to customize local settings.
 
 | Variable | Purpose |
 | --- | --- |
@@ -47,4 +47,16 @@ With the production server running and Chrome installed, run `node tests/browser
 ## Hosting
 
 For Netlify, import this workspace as a Next.js project. The included `netlify.toml` specifies the build and output settings. Keep the Next.js runtime enabled for the API route and image optimization. For Vercel, import the project and use the Next.js preset. Configure `SITE_URL` if using a different domain and add a server-side `GITHUB_TOKEN` only if needed. Run `npm run build` for the production build, or `npm start` to serve it locally. The redesign has not been deployed.
+
+### Automatic Works updates
+
+In the portfolio's Netlify project, add these environment variables with the Functions scope and Production deploy context, then redeploy.
+
+| Variable | Purpose |
+| --- | --- |
+| `WORK_NETLIFY_TEAM` | Slug of the Netlify team that owns the projects to discover. |
+| `WORK_NETLIFY_TOKEN` | Netlify personal access token with access to list that team's projects. |
+| `WORK_SYNC_SECRET` | A random secret of at least 32 bytes that authorizes the background sync. |
+
+The schedule runs at minute 17 every hour. To refresh immediately, open **Logs & Metrics → Functions → schedule-work-sync** in Netlify and choose **Run now**. Check the `sync-work` function logs for the result. The sync reads public GitHub repos, matches them against ready production deploys in the configured team, and captures desktop and mobile WebP screenshots. The Works page reads the latest catalog from Netlify Blobs. Pixevora uses the included production screenshots until the first sync. A new project appears after its first successful capture, and existing screenshots stay available while a refresh retries.
 

@@ -8,6 +8,7 @@ import { copyEmail } from './site-chrome';
 import { profile } from '@/content/profile';
 import { technologyGroups } from '@/content/technologies';
 import { projects } from '@/content/projects';
+import { ExternalLink } from '@/components/external-link';
 
 export function AboutPanel({ children, className }: { children: React.ReactNode; className: string }) {
   return <article className={`about-panel ${className}`} onPointerMove={(event) => {
@@ -94,11 +95,11 @@ export function GitHubActivity() {
   }, [status]);
 
   return <article className="dashboard-panel github-widget" ref={setTarget}>
-    <div className="panel-heading"><CodeXml size={19} aria-hidden="true" /><h3>GitHub activity</h3><a href={profile.github} aria-label="Open GitHub profile"><ArrowUpRight size={18} /></a></div>
+    <div className="panel-heading"><CodeXml size={19} aria-hidden="true" /><h3>GitHub activity</h3><ExternalLink href={profile.github} aria-label="Open GitHub profile"><ArrowUpRight size={18} /></ExternalLink></div>
     {activity ? <>
       <p>{activity.count} public repositories</p>
       {activity.repos.length ? <ul>{activity.repos.map((repo) => <li key={repo.url}>
-        <a href={repo.url}>{repo.name}</a>
+        <ExternalLink href={repo.url}>{repo.name}</ExternalLink>
         <time dateTime={repo.pushedAt}>{new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeZone: profile.timezone }).format(new Date(repo.pushedAt))}</time>
       </li>)}</ul> : <p>No recent public repository updates.</p>}
     </> : <p role="status">{status === 'error' ? 'GitHub activity is unavailable right now.' : 'Loading public activity…'}</p>}
