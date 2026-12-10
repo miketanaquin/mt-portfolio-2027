@@ -37,6 +37,8 @@ export const projects: Project[] = [
     objective: 'Make it easy to look up a Pokémon, trace its evolutions, and see how it fits into a team.',
     implementation: 'A local catalog snapshot supports collection-wide search and filters. A cached Next.js API route fetches detailed data from PokéAPI, and browser storage keeps favorites and teams available on the same device.',
     features: ['National Pokédex with search and filters', 'Species profiles with evolution trees and learnsets', 'Side-by-side comparison of up to three Pokémon', 'Team builder with defensive type coverage'],
+    demo: 'https://pokenexora.netlify.app/',
+    source: 'https://github.com/miketanaquin/pokenexora',
     artwork: { src: '/images/projects/pokenexora-desktop.webp', alt: 'Desktop PokéNexora homepage and navigation to its Pokémon tools', label: 'Desktop screenshot', mobile: '/images/projects/pokenexora-mobile.webp' },
   },
   {
@@ -98,4 +100,4 @@ export const projects: Project[] = [
   },
 ];
 
-export const featuredProjects = ['milocinema', 'pokenexora', 'aurakicks', 'announcement-system'].flatMap((slug) => projects.filter((project) => project.slug === slug));
+export const featuredProjects = ['milocinema', 'pokenexora', 'aurakicks'].flatMap((slug) => projects.filter((project) => project.slug === slug));

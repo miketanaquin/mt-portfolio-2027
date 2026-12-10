@@ -18,6 +18,13 @@ page.on('console', (message) => {
 const button = (name) => page.getByRole('button', { name, exact: true });
 const projectLinks = () => page.getByRole('link', { name: /case study$/i }).evaluateAll((links) => links.map((link) => link.href));
 const firstProjects = ['milocinema', 'pokenexora', 'aurakicks'].map((slug) => `${base}/work/${slug}`);
+const pokenexoraCard = page.locator('.project-card').filter({
+  has: page.getByRole('link', { name: 'PokéNexora case study', exact: true }),
+});
+const assertPokenexoraLinks = async (scope) => {
+  assert.equal(await scope.getByRole('link', { name: 'Source code', exact: true }).getAttribute('href'), 'https://github.com/miketanaquin/pokenexora');
+  assert.equal(await scope.getByRole('link', { name: 'Live demo', exact: true }).getAttribute('href'), 'https://pokenexora.netlify.app/');
+};
 const assertImagesLoaded = () => page.locator('main img').evaluateAll(async (images) => {
   for (const image of images) image.loading = 'eager';
   await Promise.all(images.map((image) => image.decode()));
@@ -41,7 +48,8 @@ try {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(base);
   await page.getByText('Documented projects', { exact: true }).locator('..').getByText('08', { exact: true }).waitFor();
-  assert.deepEqual(await projectLinks(), [...firstProjects, `${base}/work/announcement-system`]);
+  assert.deepEqual(await projectLinks(), firstProjects);
+  await assertPokenexoraLinks(pokenexoraCard);
   await page.locator('.orbit-ready').waitFor({ timeout: 10_000 });
   const sceneDrawn = await page.locator('.hero-orbit canvas').evaluate((canvas) => canvas.width > 500 && canvas.height > 400);
   assert.ok(sceneDrawn);
@@ -109,6 +117,7 @@ try {
   const projects = await projectLinks();
   assert.equal(projects.length, 8);
   assert.deepEqual(projects.slice(0, 3), firstProjects);
+  await assertPokenexoraLinks(pokenexoraCard);
   for (const url of projects) {
     assert.equal((await page.goto(url)).status(), 200);
     assert.equal(await page.getByRole('heading', { level: 1 }).count(), 1);
@@ -117,6 +126,7 @@ try {
 
   await page.goto(base + '/work/pokenexora');
   await page.getByRole('heading', { level: 1, name: 'PokéNexora.' }).waitFor();
+  await assertPokenexoraLinks(page);
   assert.equal(await page.locator('.case-art img').count(), 2);
   await assertImagesLoaded();
 
