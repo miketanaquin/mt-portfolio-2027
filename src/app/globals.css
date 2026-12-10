@@ -370,9 +370,9 @@ html[data-motion="reduced"] .work-grid .project-art, html[data-motion="reduced"]
 .project-role { margin-top: 9px; letter-spacing: .025em; }
 .project-external { display: flex; gap: 12px; }
 .project-external .text-link { font-size: .78rem; }
-.published-work .project-art { aspect-ratio: 8 / 5; }
+.pixevora-card .project-art { aspect-ratio: 8 / 5; }
 @media (max-width: 520px) {
-  .published-work .project-art { aspect-ratio: 43 / 90; }
+  .pixevora-card .project-art { aspect-ratio: 43 / 90; }
 }
 @media (min-width: 721px) {
   .work-grid > .project-card:first-child .project-external { margin-left: calc(58.333% + 9px); }

@@ -3,7 +3,6 @@ import Image from 'next/image';
 import { ArrowUpRight } from 'lucide-react';
 import { ExternalLink } from '@/components/external-link';
 import type { Project } from '@/content/projects';
-import type { PublishedWork } from '@/lib/work-catalog';
 
 function ProjectLinks({ source, demo }: { source?: string; demo?: string }) {
   if (!source && !demo) return null;
@@ -67,18 +66,18 @@ export function ProjectCard({ project, index }: { project: Project; index: numbe
   );
 }
 
-export function PublishedWorkCard({ project }: { project: PublishedWork }) {
-  return <article className="project-card published-work">
+export function PixevoraCard() {
+  return <article className="project-card pixevora-card">
     <figure className="project-art authentic-art blue project-screenshot">
       <picture>
-        <source media="(max-width: 520px)" srcSet={project.screenshots.mobile} />
-        <Image src={project.screenshots.desktop} alt={`Screenshot of ${project.title}`} fill unoptimized />
+        <source media="(max-width: 520px)" srcSet="/images/projects/pixevora-mobile.webp" />
+        <Image src="/images/projects/pixevora-desktop.webp" alt="Screenshot of Pixevora" fill unoptimized />
       </picture>
     </figure>
     <div className="project-info"><div>
-      <h3>{project.title}</h3>
-      {project.description && <p>{project.description}</p>}
+      <h3>Pixevora</h3>
+      <p>An independent photography journal with curated collections, original stories, and live photo discovery powered by Unsplash.</p>
     </div></div>
-    <ProjectLinks source={project.source} demo={project.demo} />
+    <ProjectLinks source="https://github.com/miketanaquin/pixevora" demo="https://pixevora.netlify.app/" />
   </article>;
 }
